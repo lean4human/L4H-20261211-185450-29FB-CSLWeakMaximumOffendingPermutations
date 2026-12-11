@@ -24,6 +24,30 @@
           "value": "弱比较询问 CSL 的计数是否为所有同长度固定归纳策略计数的上界。四阶平手说明，取得最大值与唯一取得最大值是两个不同的问题。"
         }
       },
+      "review": {
+        "boundary_cases": "The target includes length four and comparison of CSL with itself. Solved games are padded by repeating the solved guess, while a nonsolving game can contribute a finite repetition witness.",
+        "correspondence": {
+          "conclusion": "For every allowed length and every fixed inductive strategy at that length, the number of its offending secrets is at most the number for CSL.",
+          "correspondence": "The frozen English text states the same weak upper bound as the dossier. Lean realizes the one-based game on a zero-based finite type and implements the destination map by reading its inverse.",
+          "definitions": "A fixed inductive strategy is given by a legal top derangement and the prescribed smaller right rotations. The count is the cardinality of the secrets with a repeated incorrect position-value pair.",
+          "hypotheses": "The game starts at the identity, permanently locks correct positions and applies fixed components to the increasing list of incorrect positions. The length is at least four.",
+          "reviewer": "site-review-UJasprFYgR0Pe4HEu7Tf9ElzSxsAlduT_2dvgkUvnFg",
+          "scope": "The full weak comparison applies to fixed strategies with rightward shifts at smaller sizes. Hiveley's strict comparison and her counting and characterization question have their own source coordinates.",
+          "source_statement": "The last Triage bullet of the fixed Trureturing dossier asks whether CSL attains a maximum offending count, allowing ties, at every length of at least four."
+        },
+        "dependencies": "The frozen target uses Mathlib finite permutations, the ordered list of positions, Fin rotation, natural-number recursion and finite subtype cardinality. The upstream strict refutation is background evidence.",
+        "domains": "Lengths and turn indices are natural numbers. At length n the labels and positions form a finite set, and the secrets, guesses and full-size components are permutations of that set.",
+        "evidence": {
+          "audit_sha256": "fff949524cb3d6792c5a5ec9570acbce0b499287030f0b34305f9301cb6e3128",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f20f1ded651dd5533a287edd7224fa302e135258c02d1efc3628258bb03d22d5"
+        },
+        "nonvacuity": "For every allowed length CSL is a legal fixed strategy. The paper exhibits an offending secret for CSL, and the separate fixed length-four certificate records two legal strategies with equal offending counts.",
+        "preparer": "site-publication-3d79a3d14c1456031ef1a3f12353ced8b86864ea",
+        "reviewer": "site-review-UJasprFYgR0Pe4HEu7Tf9ElzSxsAlduT_2dvgkUvnFg",
+        "source_sha256": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb",
+        "target_digest": "26f8794d8911bc580b7586d419e7310d583896ed57918f27708c57884c168a9e"
+      },
       "source": {
         "authors": [
           "Trureturing team"
@@ -34,7 +58,7 @@
         "revision": "3d79a3d14c1456031ef1a3f12353ced8b86864ea",
         "sha256": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "26f8794d8911bc580b7586d419e7310d583896ed57918f27708c57884c168a9e"
     }
   }
