@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The secret is a permutation of $\\{1,\\ldots,n\\}$, and the first guess is the identity.",
+      "id": "secret-and-initial-guess",
+      "lean_fragment": "def hiveleyWeakGuess {n : ℕ} (top : HiveleyWeakLegalTop n) (secret : Equiv.Perm (Fin n)) :\n    ℕ → Equiv.Perm (Fin n)\n  | 0 => Equiv.refl _\n  | t + 1 => hiveleyWeakNext top secret (hiveleyWeakGuess top secret t)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For full size, choose a derangement of the positions and use the same one throughout the game.",
+      "id": "fixed-full-size-derangement",
+      "lean_fragment": "abbrev HiveleyWeakLegalTop (n : ℕ) := {p : Equiv.Perm (Fin n) // ∀ i, p i ≠ i}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $k<n$, the component is the cyclic right shift, skipping the locked positions.",
+      "id": "rightward-smaller-components",
+      "lean_fragment": "def hiveleyWeakComponent {n : ℕ} (top : HiveleyWeakLegalTop n) (k : ℕ) : Equiv.Perm (Fin k) :=\n  if h : k = n then (finCongr h.symm).permCongr top.val else finRotate k",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "After each guess, lock the correct positions and list the $k$ incorrect positions in increasing order. A component sends each entry in that list to its destination in the same list.",
+      "id": "ranked-positions-and-locking",
+      "lean_fragment": "def hiveleyWeakWrong {n : ℕ} (secret current : Equiv.Perm (Fin n)) : List (Fin n) :=\n  (List.finRange n).filter fun i => current i ≠ secret i\n\n/-- Use the given component at full size and rightward rotation at every smaller size. -/\ndef hiveleyWeakComponent {n : ℕ} (top : HiveleyWeakLegalTop n) (k : ℕ) : Equiv.Perm (Fin k) :=\n  if h : k = n then (finCongr h.symm).permCongr top.val else finRotate k\n\n/-- New entries read from the inverse component on the ranked wrong positions.\nCorrect positions keep their current entries. -/\ndef hiveleyWeakNext {n : ℕ} (top : HiveleyWeakLegalTop n)\n    (secret current : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=\n  let positions := hiveleyWeakWrong secret current\n  let ranks := (List.nodup_finRange n).filter _ |>.getEquiv positions\n  let sources := ranks.permCongr (hiveleyWeakComponent top positions.length).symm\n  (sources.subtypeCongr (Equiv.refl _)).trans current",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "When there are no incorrect positions, the guess stays fixed.",
+      "id": "solved-guess-stationarity",
+      "lean_fragment": "def hiveleyWeakNext {n : ℕ} (top : HiveleyWeakLegalTop n)\n    (secret current : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=\n  let positions := hiveleyWeakWrong secret current\n  let ranks := (List.nodup_finRange n).filter _ |>.getEquiv positions\n  let sources := ranks.permCongr (hiveleyWeakComponent top positions.length).symm\n  (sources.subtypeCongr (Equiv.refl _)).trans current",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\mathrm{CSL}$ be the strategy whose full-size component is the cyclic left shift and whose smaller components are cyclic right shifts.",
+      "id": "csl-full-size-left-shift",
+      "lean_fragment": "def hiveleyWeakCSL (n : ℕ) (hn : 4 ≤ n) : HiveleyWeakLegalTop n :=\n  ⟨(finRotate n).symm, by\n    let : NeZero n := ⟨by omega⟩\n    intro i h\n    have hfix : finRotate n i = i := (Equiv.symm_apply_eq _).mp h |>.symm\n    have hadd : i + 1 = i := (finRotate_apply i).symm.trans hfix\n    have hzero : (1 : Fin n) = 0 := add_left_cancel (by simpa only [add_zero] using hadd)\n    have hval := congrArg Fin.val hzero\n    change 1 % n = 0 at hval\n    rw [Nat.mod_eq_of_lt (by omega : 1 < n)] at hval\n    exact Nat.one_ne_zero hval⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A secret is offending if two distinct guesses place the same incorrect value in the same position.",
+      "id": "repeated-incorrect-entry",
+      "lean_fragment": "def hiveleyWeakOffending {n : ℕ} (top : HiveleyWeakLegalTop n)\n    (secret : Equiv.Perm (Fin n)) : Prop :=\n  ∃ s t : ℕ, s < t ∧ ∃ i : Fin n,\n    hiveleyWeakGuess top secret s i ≠ secret i ∧\n    hiveleyWeakGuess top secret s i = hiveleyWeakGuess top secret t i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $N_n(S)$ be the number of offending secret permutations for the fixed inductive strategy $S$ in Permutation Wordle of length $n$.",
+      "id": "count-each-offending-secret",
+      "lean_fragment": "noncomputable def hiveleyWeakOffendingCount {n : ℕ} (top : HiveleyWeakLegalTop n) : ℕ :=\n  Nat.card {secret : Equiv.Perm (Fin n) // hiveleyWeakOffending top secret}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer $n \\ge 4$ and every fixed inductive strategy $S$ of length $n$, does $N_n(S) \\le N_n(\\mathrm{CSL})$ hold? Equality is allowed.",
+      "id": "universal-weak-maximum",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (hn : 4 ≤ n) (top : HiveleyWeakLegalTop n),\n    hiveleyWeakOffendingCount top ≤ hiveleyWeakOffendingCount (hiveleyWeakCSL n hn)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3d79a3d14c1456031ef1a3f12353ced8b86864ea",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the count for each fixed inductive strategy and asks whether CSL gives an upper bound at every length of at least four. The comparison includes ties.",
+      "credit": "Aurora Hiveley introduced the offending-permutation terminology and proposed the strict comparison in the journal article. The Trureturing team proved the length-four tie and posed the weak maximum question in its dossier.",
+      "motivation": "Repeating a value that was already ruled out at a position wastes a chance to obtain new information. The length-four tie motivates asking whether CSL still attains the largest number of offending secrets among fixed inductive strategies.",
+      "statement": "Let $N_n(S)$ be the number of offending secret permutations for the fixed inductive strategy $S$ in Permutation Wordle of length $n$. Let $\\mathrm{CSL}$ be the strategy whose full-size component is the cyclic left shift and whose smaller components are cyclic right shifts.\n\nFor every integer $n \\ge 4$ and every fixed inductive strategy $S$ of length $n$, does $N_n(S) \\le N_n(\\mathrm{CSL})$ hold? Equality is allowed.",
+      "title": "Does CSL maximize the number of offending permutations?"
+    },
+    "zh": {
+      "contribution": "目标为每个固定归纳策略定义重复错误秘密排列数，并询问 CSL 的计数能否在每个至少为四的长度上给出上界。该比较允许并列。",
+      "credit": "Aurora Hiveley 在期刊论文中定义了重复错误排列并提出严格比较。Trureturing 团队给出四阶平手的形式化证据，又在题目档案中单独提出弱最大性问题。",
+      "motivation": "在同一位置再次猜到已排除的错误值会浪费获取新信息的机会。四阶的并列实例引出一个问题，即 CSL 的重复错误排列计数是否仍能在固定归纳策略中取得最大值。",
+      "statement": "在长度为 $n$ 的排列 Wordle 中，记 $N_n(S)$ 为固定归纳策略 $S$ 的重复错误秘密排列数。设 $\\mathrm{CSL}$ 为满长度分量使用循环左移、较小分量使用循环右移的策略。\n\n对每个整数 $n \\ge 4$ 和每个长度为 $n$ 的固定归纳策略 $S$，是否都有 $N_n(S) \\le N_n(\\mathrm{CSL})$？允许并列。",
+      "title": "CSL 是否取得重复错误排列数的最大值？"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-185450-29FB-CSLWeakMaximumOffendingPermutations",
+  "review_scope": {
+    "boundary_cases": "The target includes length four and comparison of CSL with itself. Solved games are padded by repeating the solved guess, while a nonsolving game can contribute a finite repetition witness.",
+    "correspondence": {
+      "conclusion": "For every allowed length and every fixed inductive strategy at that length, the number of its offending secrets is at most the number for CSL.",
+      "correspondence": "The frozen English text states the same weak upper bound as the dossier. Lean realizes the one-based game on a zero-based finite type and implements the destination map by reading its inverse.",
+      "definitions": "A fixed inductive strategy is given by a legal top derangement and the prescribed smaller right rotations. The count is the cardinality of the secrets with a repeated incorrect position-value pair.",
+      "hypotheses": "The game starts at the identity, permanently locks correct positions and applies fixed components to the increasing list of incorrect positions. The length is at least four.",
+      "reviewer": "site-review-UJasprFYgR0Pe4HEu7Tf9ElzSxsAlduT_2dvgkUvnFg",
+      "scope": "The full weak comparison applies to fixed strategies with rightward shifts at smaller sizes. Hiveley's strict comparison and her counting and characterization question have their own source coordinates.",
+      "source_statement": "The last Triage bullet of the fixed Trureturing dossier asks whether CSL attains a maximum offending count, allowing ties, at every length of at least four."
+    },
+    "dependencies": "The frozen target uses Mathlib finite permutations, the ordered list of positions, Fin rotation, natural-number recursion and finite subtype cardinality. The upstream strict refutation is background evidence.",
+    "domains": "Lengths and turn indices are natural numbers. At length n the labels and positions form a finite set, and the secrets, guesses and full-size components are permutations of that set.",
+    "nonvacuity": "For every allowed length CSL is a legal fixed strategy. The paper exhibits an offending secret for CSL, and the separate fixed length-four certificate records two legal strategies with equal offending counts.",
+    "preparer": "site-publication-3d79a3d14c1456031ef1a3f12353ced8b86864ea",
+    "reviewer": "site-review-UJasprFYgR0Pe4HEu7Tf9ElzSxsAlduT_2dvgkUvnFg",
+    "source_sha256": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb",
+    "target_digest": "26f8794d8911bc580b7586d419e7310d583896ed57918f27708c57884c168a9e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Trureturing team"
+    ],
+    "locator": "Team dossier on the strict comparison of offending-permutation counts, Triage section, final bullet.",
+    "path": "README.md",
+    "prior_credit": "Aurora Hiveley posed the strict comparison in Repetition in Permutation Wordle, Section Four, page 100. The Trureturing team documented the length four tie, refuted the strict comparison and explicitly posed the weak maximum question in the Triage section of its dossier.",
+    "revision": "3d79a3d14c1456031ef1a3f12353ced8b86864ea",
+    "sha256": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb"
+  },
+  "source_digest": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb",
+  "sources": {
+    "README.md": {
+      "sha256": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- The full-size component of a fixed inductive strategy sends items to new positions. -/\nabbrev HiveleyWeakLegalTop (n : ℕ) := {p : Equiv.Perm (Fin n) // ∀ i, p i ≠ i}\n\n/-- CSL uses the leftward rotation at full size. -/\ndef hiveleyWeakCSL (n : ℕ) (hn : 4 ≤ n) : HiveleyWeakLegalTop n :=\n  ⟨(finRotate n).symm, by\n    let : NeZero n := ⟨by omega⟩\n    intro i h\n    have hfix : finRotate n i = i := (Equiv.symm_apply_eq _).mp h |>.symm\n    have hadd : i + 1 = i := (finRotate_apply i).symm.trans hfix\n    have hzero : (1 : Fin n) = 0 := add_left_cancel (by simpa only [add_zero] using hadd)\n    have hval := congrArg Fin.val hzero\n    change 1 % n = 0 at hval\n    rw [Nat.mod_eq_of_lt (by omega : 1 < n)] at hval\n    exact Nat.one_ne_zero hval⟩\n\ndef hiveleyWeakWrong {n : ℕ} (secret current : Equiv.Perm (Fin n)) : List (Fin n) :=\n  (List.finRange n).filter fun i => current i ≠ secret i\n\n/-- Use the given component at full size and rightward rotation at every smaller size. -/\ndef hiveleyWeakComponent {n : ℕ} (top : HiveleyWeakLegalTop n) (k : ℕ) : Equiv.Perm (Fin k) :=\n  if h : k = n then (finCongr h.symm).permCongr top.val else finRotate k\n\n/-- New entries read from the inverse component on the ranked wrong positions.\nCorrect positions keep their current entries. -/\ndef hiveleyWeakNext {n : ℕ} (top : HiveleyWeakLegalTop n)\n    (secret current : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=\n  let positions := hiveleyWeakWrong secret current\n  let ranks := (List.nodup_finRange n).filter _ |>.getEquiv positions\n  let sources := ranks.permCongr (hiveleyWeakComponent top positions.length).symm\n  (sources.subtypeCongr (Equiv.refl _)).trans current\n\n/-- Time zero is the identity guess. -/\ndef hiveleyWeakGuess {n : ℕ} (top : HiveleyWeakLegalTop n) (secret : Equiv.Perm (Fin n)) :\n    ℕ → Equiv.Perm (Fin n)\n  | 0 => Equiv.refl _\n  | t + 1 => hiveleyWeakNext top secret (hiveleyWeakGuess top secret t)\n\ndef hiveleyWeakOffending {n : ℕ} (top : HiveleyWeakLegalTop n)\n    (secret : Equiv.Perm (Fin n)) : Prop :=\n  ∃ s t : ℕ, s < t ∧ ∃ i : Fin n,\n    hiveleyWeakGuess top secret s i ≠ secret i ∧\n    hiveleyWeakGuess top secret s i = hiveleyWeakGuess top secret t i\n\nnoncomputable def hiveleyWeakOffendingCount {n : ℕ} (top : HiveleyWeakLegalTop n) : ℕ :=\n  Nat.card {secret : Equiv.Perm (Fin n) // hiveleyWeakOffending top secret}\n\n/-- CSL attains a maximum offending-permutation count, with ties allowed. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (hn : 4 ≤ n) (top : HiveleyWeakLegalTop n),\n    hiveleyWeakOffendingCount top ≤ hiveleyWeakOffendingCount (hiveleyWeakCSL n hn)\n",
+    "state": "preparing",
+    "target_digest": "26f8794d8911bc580b7586d419e7310d583896ed57918f27708c57884c168a9e"
+  },
+  "target_id": "proposition"
+}

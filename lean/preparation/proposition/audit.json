@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "When the secret is the identity, the game is solved at the first guess and the initial condition still applies.",
+      "clause": "secret-and-initial-guess",
+      "conclusion": "The zero-time clause is the identity, and the successor clause applies the chosen strategy to the previous guess.",
+      "definitions": "The zero-based positions and labels of Fin n correspond by adding one to the positions and labels in the paper.",
+      "dependencies": "The recursion uses permutation values and the same step function at every successor time.",
+      "hypotheses": "The secret is any permutation, and every game uses the identity as its first guess.",
+      "nonvacuity": "Every length under review admits an identity guess as well as nonidentity secret permutations.",
+      "quantifiers": "The game is defined for each natural length and every secret permutation before quantifying over turn indices.",
+      "scope_and_credit": "The identity convention agrees with Hiveley in Section One on journal page 93.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An entirely incorrect guess activates the full-size component, even on repeated such guesses in a loop.",
+      "clause": "fixed-full-size-derangement",
+      "conclusion": "A complete fixed inductive strategy is determined by this one choice because every smaller component is prescribed.",
+      "definitions": "The legal-component subtype consists of bijections of the positions with no fixed point.",
+      "dependencies": "The component chooses the top branch exactly when the number of incorrect positions equals the length.",
+      "hypotheses": "Full-size moves use a fixed derangement selected before play. The strategy is passed unchanged into the recursion.",
+      "nonvacuity": "Inverse cyclic rotation gives a legal full-size component for every length at least four.",
+      "quantifiers": "For each allowed length the final proposition ranges over every choice of one full-size component.",
+      "scope_and_credit": "Hiveley defines the inductive strategy in Section Two on journal page 94 and discusses fixed components in Section Four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty active list gives no moved entries. A single incorrect position is impossible for two permutations.",
+      "clause": "rightward-smaller-components",
+      "conclusion": "The outgoing destination map cyclically shifts the unlocked entries to the right.",
+      "definitions": "Fin rotation advances a ranked incorrect position to its next rank, with wraparound.",
+      "dependencies": "The dependent cast in the other branch only relabels the fixed top permutation when the two sizes are equal.",
+      "hypotheses": "With fewer than n incorrect positions the ranks are precisely those of the unlocked entries.",
+      "nonvacuity": "Two or more incorrect positions can occur below the full length and then use the genuine rotation branch.",
+      "quantifiers": "The component rule applies at every turn to the actual number of incorrect positions at that turn.",
+      "scope_and_credit": "The rightward rule is the defining smaller-component convention in Hiveley, Section Two, journal page 94.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At full size the ranked order is the original order, so an entirely wrong identity guess leads to the inverse component as in the paper.",
+      "clause": "ranked-positions-and-locking",
+      "conclusion": "The new guess reads from the inverse destination map on the ranks. Every correct entry remains locked on all later turns.",
+      "definitions": "The filtered finite range lists wrong positions in increasing order and induces the equivalence with their ranks.",
+      "dependencies": "The ordered filter supplies the rank equivalence and the subtype permutation extends it by the identity on correct positions.",
+      "hypotheses": "A component sends each incorrect entry to its destination among currently wrong positions and leaves the complement fixed.",
+      "nonvacuity": "The step acts on both fully incorrect guesses and guesses with a nonempty proper subset of incorrect positions.",
+      "quantifiers": "The step acts on every secret and current permutation and treats each position according to its current correctness.",
+      "scope_and_credit": "Hiveley explains skipping locked entries on page 93 and the inverse full-size action under Displacement on page 95.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Padding after a solved guess agrees with stopping play because there are no incorrect entries in the added turns.",
+      "clause": "solved-guess-stationarity",
+      "conclusion": "The solved guess persists under the recursion and every position is correct on each subsequent turn.",
+      "definitions": "An empty wrong-position list has an empty active subtype, so the position map fixes the entire complement.",
+      "dependencies": "The identity on the complement together with the guess recurrence gives stationarity after the first solved turn.",
+      "hypotheses": "All positions are already correct in this case and are kept by the step rule.",
+      "nonvacuity": "The identity secret provides an example of the all-correct case at any length in the quantified domain.",
+      "quantifiers": "At any turn and for any secret, equality with the current guess makes the subsequent step stationary.",
+      "scope_and_credit": "The paper stops after solving the secret on page 93. The stationary extension preserves the same offending secrets.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The smallest admitted size is four, and its one-based leftward destination list is four, one, two, three.",
+      "clause": "csl-full-size-left-shift",
+      "conclusion": "CSL uses this leftward component at full size and the common rightward components at smaller sizes.",
+      "definitions": "The full-size destination map for CSL is the inverse of cyclic right rotation, so it sends each item one position to the left.",
+      "dependencies": "The CSL constructor uses Fin rotation and its inverse, and the common component selector supplies the smaller moves.",
+      "hypotheses": "The length bound gives a nontrivial cyclic rotation and ensures the inverse rotation has no fixed points.",
+      "nonvacuity": "The construction supplies a valid top permutation at every allowed length, so the comparison family is inhabited.",
+      "quantifiers": "At each natural length of at least four one legal CSL component is used for comparison with every candidate.",
+      "scope_and_credit": "Hiveley's Cyclic Shifting Components passage on journal page 99 and Algorithm Four on page 100 specify these directions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An infinite loop may yield a finite witness. A solved turn has correct values at all positions.",
+      "clause": "repeated-incorrect-entry",
+      "conclusion": "The same incorrect position-value pair at two turns is exactly the source condition for an offending secret.",
+      "definitions": "The predicate checks that the earlier value differs from the secret at that position and equals the later value there.",
+      "dependencies": "The predicate depends on the identity-initialized recursion and the secret's value at the chosen position.",
+      "hypotheses": "The times are ordered and distinct, and the position and value agree. The whole permutations may coincide.",
+      "nonvacuity": "The paper's length-four double-transposition example on page 97 repeats the initial guess at the third turn.",
+      "quantifiers": "For each fixed strategy and secret there must exist earlier and later turns and one shared position.",
+      "scope_and_credit": "Section Two on journal page 94 introduces offending secrets, and the page 97 example confirms that identical permutations at distinct turns count.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty offender set gives zero and a secret with repeated entries at multiple times still contributes one.",
+      "clause": "count-each-offending-secret",
+      "conclusion": "The function counts offending secrets exactly once, including those from games that run indefinitely.",
+      "definitions": "The count is the cardinality of the finite subtype of secret permutations satisfying the offending predicate.",
+      "dependencies": "Nat.card applies to the subtype over the finite permutation type of Fin n, whose elements are indexed by the secrets.",
+      "hypotheses": "Membership requires one witness of incorrect repetition. Further witnesses for a member leave its contribution at one.",
+      "nonvacuity": "The ambient finite set contains every permutation, and the paper gives a concrete offending secret for CSL at page 99.",
+      "quantifiers": "For each allowed length and each fixed strategy, the count ranges over all secret permutations of that length.",
+      "scope_and_credit": "The paper counts offending secret permutations in Section Four. The team dossier compares these counts in its final Triage bullet.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Length four is included, and the case where the competing strategy is CSL itself gives equality.",
+      "clause": "universal-weak-maximum",
+      "conclusion": "The proposition asserts that the CSL count is an upper bound and that CSL attains it. The comparison allows equality.",
+      "definitions": "The two operands are offender counts computed by the same predicate, with the given strategy on the left and CSL on the right.",
+      "dependencies": "The target depends on the fixed game, the common count function, the full-size CSL constructor and natural-number order.",
+      "hypotheses": "The restrictions are the length bound and the legal full-size component of a fixed inductive strategy.",
+      "nonvacuity": "CSL is itself legal in each domain and therefore provides a maximizing candidate if the asserted bound holds.",
+      "quantifiers": "Every length at least four is quantified together with every legal fixed top component at that same length.",
+      "scope_and_credit": "The Trureturing team independently posed the weak maximum question in the final Triage bullet of its dossier. Aurora Hiveley's separate strict comparison is on journal page 100.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f20f1ded651dd5533a287edd7224fa302e135258c02d1efc3628258bb03d22d5",
+  "repository": "lean4human/L4H-20261211-185450-29FB-CSLWeakMaximumOffendingPermutations",
+  "reviewer_operation": "site-review-UJasprFYgR0Pe4HEu7Tf9ElzSxsAlduT_2dvgkUvnFg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The final Triage bullet of the fixed Trureturing dossier explicitly asks the weak question for all lengths of at least four and allows ties. The frozen manuscript states that full quantifier and inequality. Hiveley's Sections One and Two and the CSL construction on journal pages 99 and 100 establish the underlying game and strategy conventions. The clauses account for arbitrary secrets, the initial guess, the fixed legal top choice, both directions of rotation, locking and position rank, the solved boundary, the repeated incorrect entry, and the count by distinct secrets. The definition of the Lean target compares the same finite counts in the direction requested.",
+  "source_digest": "69b6a06c06f4c66e4e042bcdba8ea30089a50508e18b56c504f368b5187065cb",
+  "target_id": "proposition"
+}
